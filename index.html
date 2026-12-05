@@ -199,15 +199,14 @@ function nextSize(s){var i=SZ.indexOf(s);return i<0?s:SZ[Math.min(i+1,SZ.length-
 function prevSize(s){var i=SZ.indexOf(s);return i<0?s:SZ[Math.max(i-1,0)];}
 function calcSize(id){var out=$("cout");var h=parseFloat(($("ch")||{}).value),w=parseFloat(($("cw")||{}).value);
 if(!w||w<35||w>200){out.innerHTML='<span style="color:#a33">اكتب وزنك بالكيلو الأول.</span>';return;}
-var sz=null,big=false,i;for(i=0;i<BAND.length;i++){if(w<BAND[i][2]){sz=BAND[i][0];break;}}
-if(!sz){sz="2XL";big=true;}
-var note=[];
+var base=null,big=false,i;for(i=0;i<BAND.length;i++){if(w<BAND[i][2]){base=BAND[i][0];break;}}
+if(!base){base="2XL";big=true;}
+var sz=base,note=[],validH=(h&&h>=140&&h<=210);
+if(validH&&h>=185&&sz!=="2XL"){sz=nextSize(sz);note.push("وزنك "+w+" كجم يميل لـ "+base+"، بس طولك "+Math.round(h)+" سم فالأفضل "+sz+" عشان الطول.");}
+else if(validH&&h<=163&&sz!=="M"){sz=prevSize(sz);note.push("وزنك "+w+" كجم يميل لـ "+base+"، بس طولك "+Math.round(h)+" سم فالقصة الأوفر سايز هتبقى واسعة عليك، والأفضل "+sz+".");}
 if(big)note.push("المقاس الأكبر عندنا 2XL وبيقبل لحد 120 كجم. لو محتاج أكبر، كلمنا على واتساب.");
 var rows=CM[id];if(rows){var row=rows.filter(function(r){return r[0]===sz;})[0];if(row)note.push("عرض القطعة في المقاس ده "+row[1]+" سم، وطولها "+row[2]+" سم.");}
-if(h&&h>=140&&h<=210){
-if(h>=185&&sz!=="2XL")note.push("طولك "+Math.round(h)+" سم — لو بتحب القطعة تطلع طويلة، خد المقاس الأكبر ("+nextSize(sz)+").");
-else if(h<=163&&sz!=="M")note.push("طولك "+Math.round(h)+" سم — القصة الأوفر سايز بتطلع واسعة، فلو مش بتحب الواسع خد المقاس الأصغر ("+prevSize(sz)+").");
-}else if(!h){note.push("المقاس محسوب من الوزن. لو كتبت طولك كمان، هنقولك طول القطعة في المقاس ده.");}
+if(!validH)note.push("المقاس محسوب من الوزن. اكتب طولك كمان عشان نظبطه على الطول.");
 if(!note.length)note.push("المقاس محسوب من الوزن، ولو وزنك على الحد بين مقاسين خد الأكبر.");
 out.innerHTML='مقاسك المقترح: <b>'+sz+'</b><small>'+note.join(" ")+'</small>';}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeInfo();});
