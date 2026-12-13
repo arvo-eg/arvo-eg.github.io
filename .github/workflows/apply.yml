@@ -7,13 +7,13 @@ permissions:
   contents: write
 jobs:
   apply:
-    if: ${{ hashFiles('.github/workflows/apply.yml') != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: apply
         run: |
           set -e
+          if [ ! -f .github/workflows/apply.yml ]; then echo "already applied"; exit 0; fi
           git config user.email "arvo@users.noreply.github.com"
           git config user.name "ARVO"
           for f in img/*.jpg.b64; do
