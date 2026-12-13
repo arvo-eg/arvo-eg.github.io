@@ -1,0 +1,36 @@
+name: apply-arvo-update
+on:
+  push:
+    paths:
+      - '.github/workflows/apply.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: ${{ hashFiles('.github/workflows/apply.yml') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          set -e
+          git config user.email "arvo@users.noreply.github.com"
+          git config user.name "ARVO"
+          for f in img/*.jpg.b64; do
+            [ -e "$f" ] || continue
+            base64 -d "$f" > "${f%.b64}"
+            git rm -q "$f"
+          done
+          if [ -e img/11-401-hoodie-black.jpg ]; then
+            git mv img/11-401-hoodie-black.jpg img/401-hoodie-black.jpg
+          fi
+          if [ -e arvo-text-payload.b64 ]; then
+            base64 -d arvo-text-payload.b64 > /tmp/text.tgz
+            tar xzf /tmp/text.tgz -C .
+            git rm -q arvo-text-payload.b64
+          fi
+          git rm -q --ignore-unmatch img/83-hb1.jpg img/90-hs.jpg img/91-hs2.jpg img/94-hb2.jpg img/95-hb3.jpg img/96-hg.jpg img/106-hg2.jpg img/108-hw.jpg img/124-hk.jpg img/149-hg3.jpg img/201-k1.svg img/202-k2.svg img/203-w1.svg img/204-w2.svg img/205-w3.svg img/206-w4.svg img/207-g1.svg img/208-g2.svg img/209-g3.svg img/13-_probe.txt
+          git add -A
+          git rm -q .github/workflows/apply.yml
+          git commit -m "ARVO: صور الهودي الجديدة + السويت شيرت + الشحن على واتساب"
+          git push
