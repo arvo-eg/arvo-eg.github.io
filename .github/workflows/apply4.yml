@@ -1,0 +1,33 @@
+name: apply-arvo-polo
+on:
+  push:
+    paths:
+      - '.github/workflows/apply4.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          set -e
+          if [ ! -f .github/workflows/apply4.yml ]; then echo "already applied"; exit 0; fi
+          git config user.email "arvo@users.noreply.github.com"
+          git config user.name "ARVO"
+          for f in img/*.jpg.b64; do
+            [ -e "$f" ] || continue
+            base64 -d "$f" > "${f%.b64}"
+            git rm -q "$f"
+          done
+          if [ -e polo-text-payload.b64 ]; then
+            base64 -d polo-text-payload.b64 > /tmp/polo.tgz
+            tar xzf /tmp/polo.tgz -C .
+            git rm -q polo-text-payload.b64
+          fi
+          git rm -q --ignore-unmatch img/102-pk.jpg img/133-pk2.jpg img/104-pk3.jpg img/111-pk4.jpg img/163-pr.jpg img/127-pr2.jpg img/114-pb.jpg img/128-pw.jpg img/144-pw2.jpg
+          git add -A
+          git rm -q .github/workflows/apply4.yml
+          git commit -m "ARVO: صور البولو الجديدة (٤ ألوان) بدل صور الموديل"
+          git push
